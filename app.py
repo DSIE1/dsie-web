@@ -21,7 +21,6 @@ app.add_middleware(
     allow_headers=["Content-Type"],
 )
 APIFY_URL = "https://api.apify.com/v2"
-ACTOR = "compass~crawler-google-places"
 attempts = OrderedDict()
 Stage = Literal["nuevo", "en_revision", "contactado", "cerrado"]
 ShortText = Annotated[str, Field(min_length=1, max_length=160)]
@@ -134,24 +133,52 @@ def health():
 @app.get("/health/apify")
 async def apify_health():
     token = os.getenv("APIFY_TOKEN", "").strip()
-    if not token:
-        return JSONResponse({"status": "not_configured"}, status_code=503)
+    task_id = os.getenv("APIFY_TASK_ID", "").strip()
+    missing = [name for name, value in (
+        ("APIFY_TOKEN", token), ("APIFY_TASK_ID", task_id),
+    ) if not value]
+    if missing:
+        return JSONResponse({"status": "not_configured", "missing": missing}, status_code=503)
+
     headers = {"Authorization": f"Bearer {token}"}
+    stage = "task_runs"
+    dataset_checked = False
     try:
-        account = await upstream("GET", f"{APIFY_URL}/users/me", headers=headers)
-        stage = "account"
-        result = account
-        if account.is_success:
-            stage = "actor"
-            result = await upstream("GET", f"{APIFY_URL}/acts/{ACTOR}", headers=headers)
-    except HTTPException:
-        return JSONResponse({"status": "unavailable"}, status_code=503)
-    hint = {401: "invalid_or_expired_token", 403: "insufficient_permissions",
-            404: "actor_not_found_or_not_accessible", 429: "rate_limited"}
+        result = await upstream(
+            "GET", f"{APIFY_URL}/actor-tasks/{task_id}/runs", headers=headers,
+            params={"limit": 1, "desc": "true", "status": "SUCCEEDED"},
+        )
+        if result.is_success:
+            runs = result.json()["data"]["items"]
+            if runs:
+                stage = "run"
+                run_id = runs[0]["id"]
+                result = await upstream(
+                    "GET", f"{APIFY_URL}/actor-runs/{run_id}", headers=headers,
+                )
+                if result.is_success:
+                    stage = "dataset"
+                    dataset = result.json()["data"]["defaultDatasetId"]
+                    result = await upstream(
+                        "GET", f"{APIFY_URL}/datasets/{dataset}/items", headers=headers,
+                        params={"limit": 1, "fields": "placeId"},
+                    )
+                    dataset_checked = result.is_success
+    except (HTTPException, ValueError, KeyError, TypeError, IndexError):
+        return JSONResponse({"status": "unavailable", "stage": stage}, status_code=503)
+
+    hints = {
+        401: "token_rejected",
+        403: "insufficient_permissions",
+        404: "resource_not_found_or_not_accessible",
+        429: "rate_limited",
+    }
     return JSONResponse({
         "status": "connected" if result.is_success else "verification_failed",
-        "stage": stage, "apify_http_status": result.status_code,
-        "hint": "ok" if result.is_success else hint.get(result.status_code, "check_upstream"),
+        "stage": stage,
+        "dataset_checked": dataset_checked,
+        "apify_http_status": result.status_code,
+        "hint": "ok" if result.is_success else hints.get(result.status_code, "check_upstream"),
     }, status_code=200 if result.is_success else 503)
 
 
