@@ -1,0 +1,7 @@
+{
+  "searchStringsArray": ["parque industrial", "planta de manufactura", "centro logístico"],
+  "locationQuery": "Costa Rica",
+  "maxCrawledPlacesPerSearch": 5,
+  "language": "es",
+  "scrapeContacts": false
+}
