@@ -17,6 +17,6 @@ async def apify_health():
     try:
         async with httpx.AsyncClient(timeout=15) as client:
             response = await client.get("https://api.apify.com/v2/acts/compass~crawler-google-places", headers={"Authorization":"Bearer "+token})
-        return JSONResponse({"status":"connected" if response.status_code==200 else "verification_failed"}, status_code=200 if response.status_code==200 else 503)
+        return JSONResponse({"status":"connected" if response.status_code==200 else "verification_failed", "apify_http_status":response.status_code, "hint":{401:"invalid_or_expired_token",403:"insufficient_permissions",404:"actor_not_found_or_not_accessible",429:"rate_limited"}.get(response.status_code,"check_actor_access" if response.status_code!=200 else "ok")}, status_code=200 if response.status_code==200 else 503)
     except httpx.HTTPError:
         return JSONResponse({"status":"unavailable"}, status_code=503)
