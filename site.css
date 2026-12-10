@@ -75,6 +75,12 @@ h3 { font-size: clamp(1.1rem, 1.55vw, 1.36rem); letter-spacing: -.022em; line-he
 .card p { margin: 10px 0 14px; color: var(--text-secondary); font-size: .95rem; }
 .text-button { margin-top: auto; border: 0; padding: 6px 0; color: #a2141e; background: transparent; font-weight: 750; font-size: .85rem; text-align: left; }
 .text-button:hover { text-decoration: underline; }
+.experience-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: clamp(28px, 4vw, 56px); }
+.experience-metrics dt { font-size: clamp(1.5rem, 3.2vw, 3.2rem); letter-spacing: -.05em; }
+.experience-metrics dd { color: #dedede; }
+@media (max-width: 760px) {
+  .experience-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .references, .method { padding: 0; margin: 0; list-style: none; }
 .references { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
 .references li { border-top: 1px solid #545658; padding: 20px 0; }
