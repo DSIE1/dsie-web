@@ -74,6 +74,7 @@ function renderChat() {
 $('open-chat').onclick = () => {
     renderChat();
     chat.showModal();
+    dsieTrack('chat_start');
 };
 $('close-chat').onclick = () => chat.close();
 chatBack.onclick = () => {
@@ -116,6 +117,7 @@ chatForm.onsubmit = async event => {
     chatStatus.textContent = 'Enviando solicitud…';
     try {
         await sendQuote({...payload, request_id: chatId});
+        dsieTrack('generate_lead', {lead_source: 'assistant', service_name: dsieService(payload.service)});
         chatStatus.textContent = 'Recibimos su solicitud.';
         for (const key of Object.keys(answers)) delete answers[key];
         step = 0;
