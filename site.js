@@ -4,7 +4,7 @@ const serviceSelect = $('service');
 
 for (const button of document.querySelectorAll('[data-service]')) {
     const service = button.dataset.service;
-    serviceSelect.add(new Option(service, service));
+    if (![...serviceSelect.options].some(o => o.value === service)) serviceSelect.add(new Option(service, service));
 }
 serviceSelect.add(new Option('Otro servicio', 'Otro servicio'));
 
