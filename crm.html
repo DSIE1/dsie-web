@@ -25,6 +25,7 @@ article form { border: 0; padding: 0; }
 .meta { color: #575c66; font-size: .9rem; }
 </style>
 <script src="/crm.js" defer></script>
+<script src="/commercial.js" defer></script>
 </head>
 <body>
 <header><strong>DSIE · CRM privado</strong><button id="logout" hidden>Cerrar sesión</button></header>
@@ -37,9 +38,28 @@ article form { border: 0; padding: 0; }
   <button>Ingresar</button>
 </form>
 <section id="workspace" hidden>
+  <label>Sección <select id="section"><option value="">Solicitudes web y Apify</option>
+    <option value="empresas">Empresas</option><option value="contactos">Contactos</option>
+    <option value="oportunidades">Oportunidades</option><option value="actividades">Actividades</option>
+    <option value="prospectos">Inteligencia comercial</option><option value="sicop">SICOP</option>
+  </select></label>
+  <section id="commercial" hidden>
+    <p id="commercial-status" role="status"></p>
+    <p id="indicators"></p>
+    <label>Buscar <input id="commercial-search" type="search" maxlength="160"></label>
+    <label>Estado <select id="commercial-stage"><option value="">Todos</option></select></label>
+    <label>Prioridad <select id="commercial-priority"><option value="">Todas</option><option>baja</option><option>media</option><option>alta</option></select></label>
+    <button id="new-record">Nuevo registro</button>
+    <button id="export">Exportar CSV</button>
+    <label id="import-label" hidden>Importar CSV o JSON <input id="import" type="file" accept=".csv,.json"></label>
+    <div id="commercial-editor"></div>
+    <div id="commercial-records"></div>
+  </section>
+  <div id="intake">
   <label>Estado <select id="filter"><option value="">Todos</option></select></label>
   <div id="leads"></div>
   <button id="previous">Anterior</button> <button id="next">Siguiente</button>
+  </div>
 </section>
 </main>
 </body>

@@ -21,16 +21,17 @@ function setSession(value) {
     find("logout").hidden = !token;
     find("title").textContent = token ? "Solicitudes y prospectos" : "Acceso al CRM";
     find("leads").replaceChildren();
+    document.dispatchEvent(new Event("dsie-session"));
 }
 
-async function api(path, method = "GET", body) {
+async function api(path, method = "GET", body, raw = false) {
     const headers = {};
     if (token) headers.Authorization = "Bearer " + token;
     if (body) headers["Content-Type"] = "application/json";
     const response = await fetch("/api/crm/" + path, {
         method, headers, body: body && JSON.stringify(body), signal: AbortSignal.timeout(18000)
     });
-    if (response.ok) return response.status === 204 ? null : response.json();
+    if (response.ok) return response.status === 204 ? null : raw ? response : response.json();
     if (token && [401, 403].includes(response.status)) setSession("");
     const error = await response.json().catch(() => ({}));
     throw new Error(typeof error.detail === "string" ? error.detail : "No se pudo completar la operación.");
@@ -51,6 +52,12 @@ function renderLead(lead) {
     append(card, "p", [lead.source === "web" ? "Solicitud web" : "Apify", date, lead.province].filter(Boolean).join(" · "), "meta");
     for (const value of [lead.service, lead.contact, lead.address, lead.website, lead.detail]) {
         if (value) append(card, "p", value);
+    }
+    for (const [label, value] of Object.entries({
+        Empresa: lead.project_context?.company, Etapa: lead.project_context?.stage,
+        [lead.project_context?.question]: lead.project_context?.answer,
+    })) {
+        if (value) append(card, "p", label + ": " + value);
     }
     const form = append(card, "form", "");
     const stage = append(append(form, "label", "Estado "), "select", "");

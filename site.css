@@ -129,5 +129,12 @@ textarea { min-height: 75px; resize: vertical; }
   *, *::before, *::after { transition: none !important; }
 }
 
-.assistant-launch { position:fixed; right:1rem; bottom:1rem; z-index:5; }
-#assistant select,#assistant input { width:100%; margin:1rem 0; }
+#open-chat {
+    position: fixed;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    z-index: 4;
+    box-shadow: 0 2px 12px #0004;
+}
+#chat-back { margin-right: 8px; }
+#chat form { margin-bottom: 12px; }

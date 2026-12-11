@@ -13,9 +13,13 @@
   <meta property="og:image" content="https://dsie-ingenieria.onrender.com/assets/hero-960.webp">
   <meta property="og:image:alt" content="Representación ilustrativa de arquitectura contemporánea costarricense.">
   <link rel="stylesheet" href="site.css">
-  <script defer src="site.js"></script>
+  <meta name="dsie-api" content="https://dsie-backend.onrender.com">
   <meta property="og:url" content="https://dsie-ingenieria.onrender.com/">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Desarrollo Sólido Ingeniería Electromecánica","alternateName":"DSIE","foundingDate":"2008","areaServed":"Costa Rica","email":"dsingenieriae@gmail.com","url":"https://dsie-ingenieria.onrender.com/"}</script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Organization","name":"Desarrollo Sólido Ingeniería Electromecánica","alternateName":"DSIE","url":"https://dsie-ingenieria.onrender.com/","logo":"https://dsie-ingenieria.onrender.com/assets/dsie.webp","email":"dsingenieriae@gmail.com","foundingDate":"2008","areaServed":"Costa Rica"}
+  </script>
+  <script defer src="site.js"></script>
+  <script defer src="chat.js"></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -195,14 +199,20 @@
   </section>
 </main>
 <footer><div class="wrap">DSIE · Desarrollo Sólido Ingeniería Electromecánica</div></footer>
-<button class="button assistant-launch" type="button" id="assistant-launch">Asistente DSIE</button>
-<dialog id="assistant" aria-labelledby="assistant-question">
-<h2 id="assistant-question"></h2><form id="assistant-step"><label id="assistant-answer"></label>
-<button class="button">Continuar</button> <button type="button" id="assistant-close">Cerrar</button></form>
-</dialog>
 <dialog id="cotizacion" aria-labelledby="quote-title">
   <div class="dialog-title"><h2 id="quote-title">Solicitar cotización</h2><button id="close-quote" type="button" aria-label="Cerrar cotización">×</button></div>
   <form id="form"><label>Servicio<select id="service" required><option value="">Seleccione</option></select></label><label>Provincia<select id="province" required><option value="">Seleccione</option><option>San José</option><option>Cartago</option><option>Heredia</option><option>Alajuela</option><option>Guanacaste</option><option>Puntarenas</option><option>Limón</option></select></label><label>Nombre o empresa<input id="name" maxlength="160" required></label><label>Correo o teléfono<input id="contact" maxlength="160" required></label><label>¿Qué necesita?<textarea id="detail" maxlength="2000" required></textarea></label><p class="muted">Usaremos sus datos para atender esta solicitud. Omita información confidencial.</p><label><input type="checkbox" id="consent" required> Autorizo el tratamiento de mis datos para atender esta solicitud.</label><div class="honeypot" aria-hidden="true"><label>Sitio web de empresa<input id="company_website" tabindex="-1" autocomplete="off"></label></div><p id="quote-status" role="status" aria-live="polite"></p><button class="button" id="quote-submit">Enviar solicitud</button> <a id="quote-whatsapp" hidden target="_blank" rel="noopener noreferrer">Continuar por WhatsApp ↗</a></form>
+</dialog>
+<button type="button" class="button" id="open-chat">Asistente DSIE</button>
+<dialog id="chat" aria-labelledby="chat-title">
+  <div class="dialog-title"><h2 id="chat-title">Asistente DSIE</h2><button type="button" id="close-chat" aria-label="Cerrar asistente">×</button></div>
+  <form id="chat-form">
+    <div id="chat-step"></div>
+    <button type="button" id="chat-back" hidden>Volver</button>
+    <button class="button" id="chat-next">Continuar</button>
+  </form>
+  <p id="chat-status" role="status"></p>
+  <p><a href="https://wa.me/50687659296" target="_blank" rel="noopener noreferrer">WhatsApp</a> · <a href="mailto:dsingenieriae@gmail.com">Correo</a></p>
 </dialog>
 </body>
 </html>
