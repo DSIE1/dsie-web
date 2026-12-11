@@ -43,7 +43,7 @@ $('form').onsubmit = async event => {
                 request_id: quoteId, company_website: $('company_website').value}),
             signal: AbortSignal.timeout(25000)
         });
-        if (!response.ok) throw new Error('quote_failed');
+        if (!response.ok || (await response.json()).received !== true) throw new Error('quote_failed');
         status.textContent = 'Recibimos su solicitud.';
         $('form').reset();
         previousQuote = undefined;
@@ -53,4 +53,46 @@ $('form').onsubmit = async event => {
         whatsapp.hidden = false;
         button.disabled = false;
     }
+};
+
+// The guided intake hands off to the same consent and submission flow as the quote form.
+const assistant = $('assistant');
+let answers, stepIndex;
+function detailQuestion(service) {
+    if (/bombeo|incendios/i.test(service)) return '¿Qué sistema necesita y qué equipo tiene instalado?';
+    if (/eléctric|energía|fotovoltaic/i.test(service)) return '¿Qué instalación tiene y qué cambio necesita?';
+    return '¿Qué necesita para su proyecto?';
+}
+function steps() {
+    return [
+        ['service','¿Qué servicio necesita?',Array.from(serviceSelect.options).slice(1).map(o=>o.value)],
+        ['province','¿En qué provincia se ubica?',Array.from($('province').options).slice(1).map(o=>o.value)],
+        ['phase','¿En qué etapa está el proyecto?',['Planificación','Diseño','Construcción','Operación']],
+        ['detail',detailQuestion(answers.service)],
+        ['name','¿Cuál es su nombre?'],['company','¿Qué empresa representa? (opcional)'],
+        ['contact','¿En qué correo o teléfono podemos contactarle?']
+    ];
+}
+function showStep() {
+    const [key,question,choices] = steps()[stepIndex];
+    $('assistant-question').textContent=question;
+    const input=document.createElement(choices?'select':'input');
+    input.setAttribute('aria-labelledby','assistant-question');input.required=key!=='company';
+    if(choices) choices.forEach(v=>input.add(new Option(v,v)));
+    else input.maxLength=key==='detail'?1400:160;
+    $('assistant-answer').replaceChildren(input);input.focus();
+}
+$('assistant-launch').onclick=()=>{answers={};stepIndex=0;assistant.showModal();showStep();};
+$('assistant-close').onclick=()=>assistant.close();
+$('assistant-step').onsubmit=event=>{
+    event.preventDefault();
+    const key=steps()[stepIndex][0];answers[key]=$('assistant-answer').firstChild.value.trim();
+    if(!answers[key] && key!=='company')return;
+    stepIndex++;
+    if(stepIndex<steps().length){showStep();return;}
+    assistant.close();
+    for(const id of ['service','province','name','contact']) $(id).value=answers[id];
+    $('detail').value=[answers.detail,'Etapa: '+answers.phase,answers.company && 'Empresa: '+answers.company].filter(Boolean).join('\n');
+    $('consent').checked=false;$('quote-whatsapp').hidden=true;
+    $('quote-status').textContent='Revise sus datos y confirme el envío.';dialog.showModal();
 };

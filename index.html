@@ -14,6 +14,8 @@
   <meta property="og:image:alt" content="Representación ilustrativa de arquitectura contemporánea costarricense.">
   <link rel="stylesheet" href="site.css">
   <script defer src="site.js"></script>
+  <meta property="og:url" content="https://dsie-ingenieria.onrender.com/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Desarrollo Sólido Ingeniería Electromecánica","alternateName":"DSIE","foundingDate":"2008","areaServed":"Costa Rica","email":"dsingenieriae@gmail.com","url":"https://dsie-ingenieria.onrender.com/"}</script>
 </head>
 <body>
 <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -189,10 +191,15 @@
   <section class="section contact" id="contacto">
     <div class="wrap about"><div><p class="kicker">Cotizaciones</p><h2>Hablemos de su proyecto</h2><p class="lede">Cuéntenos qué necesita y en qué etapa se encuentra el proyecto.</p>
     <div class="actions"><button type="button" class="button" data-quote>Solicitar cotización <span aria-hidden="true">↗</span></button><a class="button outline" href="https://wa.me/50687659296">WhatsApp comercial <span aria-hidden="true">↗</span></a></div></div>
-    <address><p>San Marcos de Tarrazú, Costa Rica</p><p><a href="tel:+50687659296">+506 8765-9296</a></p><p><a href="mailto:ds.ingenieriaelectromecanica@gmail.com">ds.ingenieriaelectromecanica@gmail.com</a></p></address></div>
+    <address><p>San Marcos de Tarrazú, Costa Rica</p><p><a href="tel:+50687659296">+506 8765-9296</a></p><p><a href="mailto:dsingenieriae@gmail.com">dsingenieriae@gmail.com</a></p></address></div>
   </section>
 </main>
 <footer><div class="wrap">DSIE · Desarrollo Sólido Ingeniería Electromecánica</div></footer>
+<button class="button assistant-launch" type="button" id="assistant-launch">Asistente DSIE</button>
+<dialog id="assistant" aria-labelledby="assistant-question">
+<h2 id="assistant-question"></h2><form id="assistant-step"><label id="assistant-answer"></label>
+<button class="button">Continuar</button> <button type="button" id="assistant-close">Cerrar</button></form>
+</dialog>
 <dialog id="cotizacion" aria-labelledby="quote-title">
   <div class="dialog-title"><h2 id="quote-title">Solicitar cotización</h2><button id="close-quote" type="button" aria-label="Cerrar cotización">×</button></div>
   <form id="form"><label>Servicio<select id="service" required><option value="">Seleccione</option></select></label><label>Provincia<select id="province" required><option value="">Seleccione</option><option>San José</option><option>Cartago</option><option>Heredia</option><option>Alajuela</option><option>Guanacaste</option><option>Puntarenas</option><option>Limón</option></select></label><label>Nombre o empresa<input id="name" maxlength="160" required></label><label>Correo o teléfono<input id="contact" maxlength="160" required></label><label>¿Qué necesita?<textarea id="detail" maxlength="2000" required></textarea></label><p class="muted">Usaremos sus datos para atender esta solicitud. Omita información confidencial.</p><label><input type="checkbox" id="consent" required> Autorizo el tratamiento de mis datos para atender esta solicitud.</label><div class="honeypot" aria-hidden="true"><label>Sitio web de empresa<input id="company_website" tabindex="-1" autocomplete="off"></label></div><p id="quote-status" role="status" aria-live="polite"></p><button class="button" id="quote-submit">Enviar solicitud</button> <a id="quote-whatsapp" hidden target="_blank" rel="noopener noreferrer">Continuar por WhatsApp ↗</a></form>
