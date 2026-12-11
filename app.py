@@ -9,21 +9,40 @@ from uuid import UUID
 
 import httpx
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+from commercial import commercial_router
+
 app = FastAPI(title="DSIE Backend", docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["https://dsie-ingenieria.onrender.com"],
+    allow_origins=[origin.strip() for origin in os.getenv(
+        "DSIE_WEB_ORIGINS", "https://dsie-ingenieria.onrender.com",
+    ).split(",") if origin.strip()],
     allow_methods=["POST"],
     allow_headers=["Content-Type"],
 )
+@app.exception_handler(RequestValidationError)
+async def validation_error(request, error):
+    return JSONResponse({"detail": "Revise los campos de la solicitud"}, status_code=422)
+
+
 APIFY_URL = "https://api.apify.com/v2"
 attempts = OrderedDict()
 Stage = Literal["nuevo", "en_revision", "contactado", "cerrado"]
 ShortText = Annotated[str, Field(min_length=1, max_length=160)]
+
+
+class ProjectContext(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    company: ShortText
+    stage: Literal["Idea", "Diseño", "Construcción", "Operación"]
+    question: ShortText
+    answer: Annotated[str, Field(min_length=1, max_length=500)]
 
 
 class Quote(BaseModel):
@@ -35,6 +54,7 @@ class Quote(BaseModel):
     name: ShortText
     contact: ShortText
     detail: Annotated[str, Field(min_length=1, max_length=2000)]
+    project_context: ProjectContext | None = None
     consent: Literal[True]
     company_website: Annotated[str, Field(max_length=256)] = ""
 
@@ -73,6 +93,8 @@ async def database(method, table, **kwargs):
         method, f"{setting('SUPABASE_URL').rstrip('/')}/rest/v1/{table}",
         headers=headers, **kwargs,
     )
+    if response.status_code == 409 and table == "dsie_commercial_records":
+        raise HTTPException(409, "Verifique la relación o si el registro ya existe")
     if not response.is_success:
         raise HTTPException(503, "Base de datos temporalmente no disponible")
     return response
@@ -116,7 +138,8 @@ def throttle(request, action, limit):
 async def request_limits(request, call_next):
     if request.method in ("POST", "PATCH"):
         size = request.headers.get("content-length", "")
-        if not size.isdecimal() or len(size) > 5 or int(size) > 16384:
+        limit = 65536 if request.url.path.startswith("/api/crm/commercial/") else 16384
+        if not size.isdecimal() or len(size) > 5 or int(size) > limit:
             return JSONResponse({"detail": "Tamaño de solicitud inválido"}, status_code=413)
     response = await call_next(request)
     if request.url.path.startswith(("/crm", "/api/")):
@@ -174,7 +197,10 @@ async def apify_health():
         429: "rate_limited",
     }
     return JSONResponse({
-        "status": "connected" if result.is_success else "verification_failed",
+        "status": (
+            "connected" if dataset_checked else
+            "no_successful_run" if result.is_success else "verification_failed"
+        ),
         "stage": stage,
         "dataset_checked": dataset_checked,
         "apify_http_status": result.status_code,
@@ -185,9 +211,19 @@ async def apify_health():
 @app.post("/api/quotes", status_code=201)
 async def create_quote(quote: Quote, request: Request):
     throttle(request, "quote", 12)
-    if quote.company_website:
-        return {"received": True}
-    lead = quote.model_dump(exclude={"request_id", "consent", "company_website"})
+    email_user, separator, email_host = quote.contact.partition("@")
+    valid_email = (
+        bool(email_user and separator and "." in email_host.strip("."))
+        and all(c.isalnum() or c in ".-" for c in email_host)
+        and not any(c.isspace() for c in email_user)
+    )
+    valid_phone = (
+        7 <= sum(c.isascii() and c.isdigit() for c in quote.contact) <= 15
+        and all(c in "0123456789+-(). " for c in quote.contact)
+    )
+    if quote.company_website or not (valid_email or valid_phone):
+        raise HTTPException(422, "Solicitud inválida")
+    lead = quote.model_dump(exclude={"request_id", "consent", "company_website"}, exclude_none=True)
     await database("POST", "dsie_leads", params={"on_conflict": "source,source_id"},
                    headers={"Prefer": "resolution=ignore-duplicates,return=minimal"},
                    json={**lead, "source": "web", "source_id": str(quote.request_id),
@@ -208,6 +244,11 @@ def crm_script():
     return FileResponse(Path(__file__).with_name("crm.js"), media_type="text/javascript")
 
 
+@app.get("/commercial.js")
+def commercial_script():
+    return FileResponse(Path(__file__).with_name("commercial.js"), media_type="text/javascript")
+
+
 @app.post("/api/crm/session")
 async def login(credentials: Credentials, request: Request):
     throttle(request, "login", 10)
@@ -226,7 +267,7 @@ async def login(credentials: Credentials, request: Request):
 
 @app.get("/api/crm/leads", dependencies=[Depends(require_member)])
 async def list_leads(status: Stage | None = None, offset: Annotated[int, Field(ge=0, le=100000)] = 0):
-    params = {"select": "id,source,name,contact,service,province,detail,website,address,status,notes,created_at",
+    params = {"select": "id,source,name,contact,service,province,detail,website,address,status,notes,created_at,project_context",
               "order": "created_at.desc,id.desc", "limit": 51, "offset": offset}
     if status:
         params["status"] = f"eq.{status}"
@@ -296,3 +337,6 @@ async def import_apify(event: ApifyEvent,
                                 json=list(leads.values()))
         return {"inserted": len(result.json()), "eligible": len(leads)}
     return {"inserted": 0, "eligible": 0}
+
+
+app.include_router(commercial_router(database, require_member))
