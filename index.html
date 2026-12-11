@@ -1,22 +1,44 @@
 <!doctype html>
 <html lang="es-CR">
 <head>
+  <!-- Google Analytics: activated only after visitor consent -->
+  <script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  function dsieAnalytics(enable){
+    localStorage.setItem('dsie-analytics-consent', enable ? 'yes' : 'no');
+    window['ga-disable-G-Z3P57V3E3M'] = !enable;
+    if(enable && !document.getElementById('dsie-ga')){
+      gtag('js', new Date());
+      gtag('config','G-Z3P57V3E3M',{allow_google_signals:false,allow_ad_personalization_signals:false,send_page_view:true});
+      const s=document.createElement('script');s.id='dsie-ga';s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-Z3P57V3E3M';document.head.appendChild(s);
+    }
+  }
+  document.addEventListener('DOMContentLoaded',function(){
+    const saved=localStorage.getItem('dsie-analytics-consent');
+    if(saved==='yes') dsieAnalytics(true);
+    const box=document.createElement('aside');box.setAttribute('aria-label','Preferencias de analítica');box.style.cssText='position:fixed;bottom:16px;left:16px;z-index:9999;background:white;color:#222;padding:16px;border:1px solid #bbb;border-radius:8px;max-width:min(340px,85vw);box-shadow:0 3px 16px #0002;font:14px/1.5 system-ui';
+    box.innerHTML='<p>Usamos Google Analytics para conocer las visitas y mejorar el sitio. La medición es opcional.</p><button type="button">Aceptar analítica</button> <button type="button">Rechazar</button>';
+    const pref=document.createElement('button');pref.type='button';pref.textContent='Privacidad y analítica';pref.style.cssText='display:block;margin:12px auto;font:12px system-ui';pref.onclick=()=>{box.hidden=false;};(document.querySelector('footer')||document.body).appendChild(pref);
+    box.querySelectorAll('button').forEach((b,i)=>{b.style.cssText='padding:8px;cursor:pointer';b.onclick=()=>{dsieAnalytics(i===0);box.hidden=true;};});box.hidden=saved!==null;document.body.appendChild(box);
+  });
+  </script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DSIE | Ingeniería electromecánica en Costa Rica</title>
   <meta name="description" content="DSIE ofrece diseño electromecánico, instalaciones eléctricas, bombeo, protección contra incendios y consultoría técnica en todo Costa Rica.">
-  <link rel="canonical" href="https://dsie-ingenieria.onrender.com/">
+  <link rel="canonical" href="https://dsieingenieria.com/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_CR">
   <meta property="og:title" content="DSIE | Ingeniería electromecánica en Costa Rica">
   <meta property="og:description" content="Diseño, instalaciones y consultoría para edificaciones e infraestructura.">
-  <meta property="og:image" content="https://dsie-ingenieria.onrender.com/assets/hero-960.webp">
+  <meta property="og:image" content="https://dsieingenieria.com/assets/hero-960.webp">
   <meta property="og:image:alt" content="Representación ilustrativa de arquitectura contemporánea costarricense.">
   <link rel="stylesheet" href="site.css">
   <meta name="dsie-api" content="https://dsie-backend.onrender.com">
-  <meta property="og:url" content="https://dsie-ingenieria.onrender.com/">
+  <meta property="og:url" content="https://dsieingenieria.com/">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"Organization","name":"Desarrollo Sólido Ingeniería Electromecánica","alternateName":"DSIE","url":"https://dsie-ingenieria.onrender.com/","logo":"https://dsie-ingenieria.onrender.com/assets/dsie.webp","email":"dsingenieriae@gmail.com","foundingDate":"2008","areaServed":"Costa Rica"}
+  {"@context":"https://schema.org","@type":"Organization","name":"Desarrollo Sólido Ingeniería Electromecánica","alternateName":"DSIE","url":"https://dsieingenieria.com/","logo":"https://dsieingenieria.com/assets/dsie.webp","email":"dsingenieriae@gmail.com","foundingDate":"2008","areaServed":"Costa Rica"}
   </script>
   <script defer src="site.js"></script>
   <script defer src="chat.js"></script>
