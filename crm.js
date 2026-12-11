@@ -14,6 +14,9 @@ options(filter);
 
 function setSession(value) {
     token = value;
+    records = []; startEdit(); draw();
+    find("commercial-status").textContent = "";
+    find("commercial-file").value = "";
     offset = 0;
     revision++;
     login.hidden = Boolean(token);
@@ -52,6 +55,15 @@ function renderLead(lead) {
     for (const value of [lead.service, lead.contact, lead.address, lead.website, lead.detail]) {
         if (value) append(card, "p", value);
     }
+    const promote = append(card, "button", "Preparar oportunidad");
+    promote.onclick = () => {
+        editor.closest("details").open = true;
+        startEdit();
+        for (const [key,value] of Object.entries({empresa:lead.name, contacto:lead.contact, servicio:lead.service,
+            ubicacion:lead.province || lead.address, sitio_web:lead.website, evidencia:lead.detail, fuente:lead.source+"/"+lead.id}))
+            editor.elements[key].value=value || "";
+        editor.scrollIntoView();
+    };
     const form = append(card, "form", "");
     const stage = append(append(form, "label", "Estado "), "select", "");
     options(stage);

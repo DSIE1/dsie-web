@@ -9,6 +9,7 @@ from uuid import UUID
 
 import httpx
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
@@ -112,9 +113,15 @@ def throttle(request, action, limit):
     attempts[key] = count + 1
 
 
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request, error):
+    fields = [str(item["loc"][-1]) for item in error.errors() if item["loc"]]
+    return JSONResponse({"detail": "Revise los campos: " + ", ".join(fields[:8])}, status_code=422)
+
+
 @app.middleware("http")
 async def request_limits(request, call_next):
-    if request.method in ("POST", "PATCH"):
+    if request.method in ("POST", "PATCH", "PUT"):
         size = request.headers.get("content-length", "")
         if not size.isdecimal() or len(size) > 5 or int(size) > 16384:
             return JSONResponse({"detail": "Tamaño de solicitud inválido"}, status_code=413)
@@ -296,3 +303,12 @@ async def import_apify(event: ApifyEvent,
                                 json=list(leads.values()))
         return {"inserted": len(result.json()), "eligible": len(leads)}
     return {"inserted": 0, "eligible": 0}
+
+from commercial import router as commercial_router
+
+app.include_router(commercial_router(database, require_member))
+
+
+@app.get("/commercial.js")
+def commercial_script():
+    return FileResponse(Path(__file__).with_name("commercial.js"), media_type="text/javascript")

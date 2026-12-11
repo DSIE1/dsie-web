@@ -25,6 +25,7 @@ article form { border: 0; padding: 0; }
 .meta { color: #575c66; font-size: .9rem; }
 </style>
 <script src="/crm.js" defer></script>
+<script defer src="/commercial.js"></script>
 </head>
 <body>
 <header><strong>DSIE · CRM privado</strong><button id="logout" hidden>Cerrar sesión</button></header>
@@ -37,7 +38,16 @@ article form { border: 0; padding: 0; }
   <button>Ingresar</button>
 </form>
 <section id="workspace" hidden>
-  <label>Estado <select id="filter"><option value="">Todos</option></select></label>
+  <details><summary>Prospectos, seguimientos y SICOP</summary>
+<button id="refresh-commercial">Cargar oportunidades</button>
+<label>Buscar por empresa, sector, estado o responsable<input id="commercial-search"></label>
+<label>Tipo<select id="kind"><option value="">Todos</option><option>prospecto</option><option>sicop</option></select></label>
+<p id="counts"></p><button id="new-commercial">Nueva oportunidad</button>
+<form id="commercial-form"><label>Tipo<select name="tipo"><option>prospecto</option><option>sicop</option></select></label></form>
+<label>Importar CSV o JSON<input id="commercial-file" type="file" accept=".csv,.json"></label>
+<button id="import-commercial">Importar</button> <button id="export-commercial">Exportar vista CSV</button>
+<p role="status" id="commercial-status"></p><div id="commercial-list"></div></details>
+<h2>Solicitudes web y Apify</h2><label>Estado <select id="filter"><option value="">Todos</option></select></label>
   <div id="leads"></div>
   <button id="previous">Anterior</button> <button id="next">Siguiente</button>
 </section>
